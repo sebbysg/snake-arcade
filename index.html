@@ -233,6 +233,22 @@
 </div>
 
 <script>
+// Standalone fallback: this game was built as a Claude artifact, which saves
+// scores through window.storage. Outside Claude, keep scores in localStorage.
+if (!window.storage) {
+  window.storage = {
+    get: async (k, shared) => {
+      const v = localStorage.getItem((shared ? 'shared:' : '') + k);
+      return v == null ? null : { key: k, value: v };
+    },
+    set: async (k, v, shared) => {
+      localStorage.setItem((shared ? 'shared:' : '') + k, v);
+      return { key: k, value: v };
+    }
+  };
+}
+</script>
+<script>
 (() => {
   const COLS = 22, ROWS = 22, CELL = 22;
   const canvas = document.getElementById('game');
